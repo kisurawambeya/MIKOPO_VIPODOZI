@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malipo Mwisho - Records & Stamp Signature</title>
+<style>
+body, html {margin:0; padding:0; font-family:'Segoe UI', Tahoma, sans-serif; min-height:100vh; color:#000;}
+body {background:url('background.jpg') center/cover no-repeat fixed; position:relative;}
+.overlay {background: rgba(255,255,255,0.95); min-height:100vh; padding:20px 0;}
+.container {background:white; width:90%; max-width:450px; margin:auto; padding:25px; border-radius:15px; box-shadow:0 0 25px rgba(0,0,0,0.15);}
+h2 {text-align:center; color:#1a73e8; font-size:24px; font-weight:700; margin-bottom:15px;}
+.highlight {background:#eaf3ff; padding:15px; border-left:4px solid #1a73e8; border-radius:8px; margin-bottom:20px; line-height:1.6; font-size:14px;}
+.payment-box {background:#fff4e6; padding:15px; border-left:4px solid #ff9d00; border-radius:8px; margin-bottom:20px; font-size:14px; line-height:1.6;}
+label {font-weight:600; display:block; margin-top:12px;}
+input, select {width:100%; padding:11px; margin-top:5px; border-radius:8px; border:1px solid #ccc; background:#f9f9f9; font-size:15px;}
+button {width:100%; padding:14px; margin-top:20px; background:#1a73e8; color:white; border:none; border-radius:8px; font-size:17px; font-weight:600; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.2); transition:0.2s;}
+button:hover {background:#0f5ec9; transform:translateY(-1px);}
+.payment-image {width:100%; border-radius:10px; margin-top:10px;}
+#finalAmount {text-align:center; font-size:22px; font-weight:bold; color:#ff9d00; margin-bottom:10px;}
+.popup {display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:1000;}
+.popup-content {background:white; padding:25px; border-radius:15px; text-align:center; width:90%; max-width:350px; box-shadow:0 0 20px rgba(0,0,0,0.3);}
+</style>
+</head>
+<body>
+<div class="overlay">
+<div class="container">
+<h2>Haya ni Malipo Ya Mwisho Ya Records & Stamp Signature</h2><div class="highlight">
+<h3>Hongera sana!</h3>
+<p>Ombi lako la mkopo limekaribia kukamilika. Ili mkopo upate Record Verification na Stamp Signature, tafadhali lipa <strong>Tsh 81,000</strong> kwa hatua hii ya mwisho.</p>
+<p>Kumbuka muamala wako utarejeshewa kwako baada ya mchakato huu, kwa hivyo usiwe na wasiwasi lolote Kipenzi.</p>
+</div><div class="payment-box">
+<img src="malipo.jpg" class="payment-image" alt="Payment Info">
+<p>Tuma <strong>Tsh 81,000</strong> kwa:</p>
+<p>Jina: <b>NEEMA DOTTO MABULA</b></p>
+<p>Mtandao: <b>Vodacom</b></p>
+<p>Nambari: <b><span id="paymentNumber">0792164260</span></b>
+<button class="copy-btn" id="copyPaymentNumber">Nakili Nambari</button></p>
+</div><p id="finalAmount">Tsh 81,000</p><form id="finalPaymentForm">
+<label>Jina la Mtumaji</label>
+<input type="text" id="senderName" placeholder="Andika jina la mtumaji" required><label>Mtandao Uliotumia Kulipa</label>
+<select id="networkUsed" required>
+
+<option value="">Chagua Mtandao</option>
+<option value="Vodacom">Vodacom</option>
+<option value="Tigo">Tigo</option>
+<option value="Airtel">Airtel</option>
+<option value="Halotel">Halotel</option>
+</select><label>Namba ya Muamala</label>
+<input type="text" id="transactionCode" placeholder="Mfano: PEX45D78W" required>
+
+<button type="button" id="submitBtn">Thibitisha Malipo</button>
+
+</form>
+</div>
+</div><div class="popup" id="popup">
+<div class="popup-content">
+<h3>Malipo Yamepokelewa!</h3>
+<p>Tafadhali subiri kidogo, utapelekwa WhatsApp ili kuthibitisha malipo yako.</p>
+</div>
+</div><script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyDQQ2bp-sMxozUbHur0lyESaHKThrM8zNs",
+authDomain: "kisurawambeya-10bb7.firebaseapp.com",
+databaseURL: "https://kisurawambeya-10bb7-default-rtdb.firebaseio.com/",
+projectId: "kisurawambeya-10bb7",
+storageBucket: "kisurawambeya-10bb7.appspot.com",
+messagingSenderId: "230441564494",
+appId: "1:230441564494:web:4f5d6630d4220a9184461f",
+measurementId: "G-SBCV2PZZ1J"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// Prefill user name
+const savedUserName = localStorage.getItem("userName") || "";
+document.getElementById("senderName").value = savedUserName;
+
+// Copy number functionality
+document.getElementById("copyPaymentNumber").addEventListener("click", () => {
+navigator.clipboard.writeText("0792164260");
+alert("Nambari imenakiliwa.");
+});
+
+// Submit final payment
+document.getElementById("submitBtn").addEventListener("click", () => {
+const senderName = document.getElementById("senderName").value;
+const network = document.getElementById("networkUsed").value;
+const code = document.getElementById("transactionCode").value;
+
+if(!senderName || !network || !code){
+alert("Tafadhali jaza taarifa zako zote.");
+return;
+}
+
+const popup = document.getElementById("popup");
+popup.style.display = "flex";
+
+push(ref(db, "kisuraFinalPayments"), {
+senderName, network, code, finalAmount: 81000,
+timestamp: new Date().toLocaleString(),
+status: "Pending"
+})
+.then(() => {
+setTimeout(() => {
+const adminNumber = "255792164260";
+const message = 
+`Nimekamilisha hatua zote za malipo.
+
+Jina: ${senderName}
+Mtandao: ${network}
+Namba ya Muamala: ${code}
+Kiasi: Tsh 81,000
+
+Tafadhali hakiki taarifa zangu.`;
+
+window.location.href = "https:://wa.me/message/BERXHQOTUAJIB1" + adminNumber + "?text=" + encodeURIComponent(message);
+}, 2000);
+})
+.catch(err => {
+alert("Hitilafu: " + err);
+popup.style.display = "none";
+});
+});
+</script></body>
+</html>
